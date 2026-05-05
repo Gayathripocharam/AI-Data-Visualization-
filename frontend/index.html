@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataViz AI — Sales Analytics Dashboard</title>
+    <meta name="description" content="AI-Powered Sales Analytics Dashboard with real-time insights, ML predictions, and interactive charts built on the Superstore dataset.">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Animated Background Blobs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="dashboard-container">
+
+        <!-- ===================== SIDEBAR ===================== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="logo-text">
+                    <span class="logo-title">DataViz</span>
+                    <span class="logo-badge">AI</span>
+                </div>
+            </div>
+
+            <nav class="menu">
+                <span class="menu-label">MAIN</span>
+                <a href="#" class="active" id="nav-dashboard">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" id="upload-menu">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload Data</span>
+                </a>
+
+                <span class="menu-label">ANALYTICS</span>
+                <a href="#insights-section" id="nav-insights">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>AI Insights</span>
+                    <span class="nav-badge">AI</span>
+                </a>
+                <a href="#prediction-section" id="nav-predictions">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Predictions</span>
+                </a>
+
+                <span class="menu-label">DATA</span>
+                <a href="#table-section" id="nav-table">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>Data Table</span>
+                </a>
+            </nav>
+
+            <!-- Upload Panel -->
+            <div class="upload-area" id="upload-area" style="display: none;">
+                <div class="upload-icon"><i class="fa-solid fa-file-csv"></i></div>
+                <p class="upload-hint">Drop your CSV file here</p>
+                <input type="file" id="csv-file" accept=".csv" />
+                <button id="upload-btn" class="btn-primary">
+                    <i class="fa-solid fa-bolt"></i> Upload & Analyze
+                </button>
+                <div id="upload-status"></div>
+            </div>
+
+            <!-- Sidebar Footer (Clickable User Button) -->
+            <div class="sidebar-footer" id="sidebar-user-wrap">
+                <!-- Popup Menu — appears above the button -->
+                <div class="sidebar-user-popup" id="sidebar-user-popup">
+                    <div class="sidebar-popup-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=00F0FF&color=05050A&bold=true&size=48" alt="Admin">
+                        <div>
+                            <p class="popup-name">Admin User</p>
+                            <p class="popup-email">admin@dataviz.ai</p>
+                        </div>
+                    </div>
+                    <div class="sidebar-popup-divider"></div>
+                    <a href="#" class="sidebar-popup-item" id="sidebar-open-settings">
+                        <i class="fa-solid fa-gear"></i> Settings
+                    </a>
+                    <a href="#" class="sidebar-popup-item" id="sidebar-my-profile">
+                        <i class="fa-solid fa-user"></i> My Profile
+                    </a>
+                    <a href="#" class="sidebar-popup-item" id="sidebar-change-password">
+                        <i class="fa-solid fa-key"></i> Change Password
+                    </a>
+                    <div class="sidebar-popup-divider"></div>
+                    <a href="#" class="sidebar-popup-item sidebar-popup-danger" id="sidebar-sign-out">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+                    </a>
+                </div>
+
+                <!-- The clickable user row -->
+                <div class="sidebar-user" id="sidebar-user-btn">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=00F0FF&color=05050A&bold=true&size=40" alt="Admin">
+                    <div class="sidebar-user-text">
+                        <p class="user-name">Admin User</p>
+                        <p class="user-role">Analyst</p>
+                    </div>
+                    <i class="fa-solid fa-ellipsis-vertical sidebar-user-more"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===================== MAIN CONTENT ===================== -->
+        <main class="main-content">
+
+            <!-- Top Navbar -->
+            <header class="top-nav">
+                <div class="nav-left">
+                    <div class="page-title">
+                        <h1>Sales Dashboard</h1>
+                        <span class="page-subtitle">Superstore Dataset · Real-time Analytics</span>
+                    </div>
+                </div>
+                <div class="search-bar">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" placeholder="Search analytics...">
+                </div>
+                <div class="nav-actions">
+                    <div class="status-indicator">
+                        <span class="status-dot pulse"></span>
+                        <span>Live</span>
+                    </div>
+                    <!-- Notification Button + Dropdown -->
+                    <div class="nav-dropdown-wrap" id="notif-wrap">
+                        <button class="icon-btn" id="notif-btn" title="Notifications">
+                            <i class="fa-solid fa-bell"></i>
+                            <span class="notification-dot" id="notif-dot"></span>
+                        </button>
+                        <div class="dropdown-panel" id="notif-panel">
+                            <div class="dropdown-header">
+                                <span>Notifications</span>
+                                <button class="dropdown-clear" id="notif-clear">Mark all read</button>
+                            </div>
+                            <div class="notif-list">
+                                <div class="notif-item unread">
+                                    <div class="notif-icon cyan"><i class="fa-solid fa-chart-line"></i></div>
+                                    <div class="notif-content">
+                                        <p class="notif-title">Sales spike detected</p>
+                                        <p class="notif-time">Technology sales up 18% this month</p>
+                                    </div>
+                                </div>
+                                <div class="notif-item unread">
+                                    <div class="notif-icon purple"><i class="fa-solid fa-brain"></i></div>
+                                    <div class="notif-content">
+                                        <p class="notif-title">AI insight ready</p>
+                                        <p class="notif-time">West region leads in profit margin</p>
+                                    </div>
+                                </div>
+                                <div class="notif-item">
+                                    <div class="notif-icon green"><i class="fa-solid fa-check"></i></div>
+                                    <div class="notif-content">
+                                        <p class="notif-title">Dataset loaded</p>
+                                        <p class="notif-time">10,172 records · Superstore CSV</p>
+                                    </div>
+                                </div>
+                                <div class="notif-item">
+                                    <div class="notif-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                                    <div class="notif-content">
+                                        <p class="notif-title">Low profit warning</p>
+                                        <p class="notif-time">Furniture margin below 5%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Button -->
+                    <button class="icon-btn" id="settings-btn" title="Settings">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+
+                    <!-- Profile Button + Dropdown -->
+                    <div class="nav-dropdown-wrap" id="profile-wrap">
+                        <div class="profile" id="profile-btn" title="Account">
+                            <img src="https://ui-avatars.com/api/?name=Admin+User&background=00F0FF&color=05050A&bold=true&size=40" alt="Admin">
+                        </div>
+                        <div class="dropdown-panel dropdown-right" id="profile-panel">
+                            <div class="dropdown-header">
+                                <span>Account</span>
+                            </div>
+                            <div class="profile-info">
+                                <img src="https://ui-avatars.com/api/?name=Admin+User&background=00F0FF&color=05050A&bold=true&size=60" alt="Admin" class="profile-avatar-lg">
+                                <div>
+                                    <p class="profile-name">Admin User</p>
+                                    <p class="profile-email">admin@dataviz.ai</p>
+                                    <span class="profile-role-badge">Analyst</span>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-menu-items">
+                                <a href="#" class="dropdown-item"><i class="fa-solid fa-user"></i> My Profile</a>
+                                <a href="#" class="dropdown-item" id="open-settings-from-profile"><i class="fa-solid fa-gear"></i> Settings</a>
+                                <a href="#" class="dropdown-item"><i class="fa-solid fa-key"></i> Change Password</a>
+                                <a href="#" class="dropdown-item"><i class="fa-solid fa-circle-info"></i> About</a>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item danger"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ===================== SCROLLABLE CONTENT ===================== -->
+            <div class="content-body">
+
+                <!-- ── KPI Cards ── -->
+                <section class="kpi-grid">
+
+                    <div class="kpi-card" id="card-sales">
+                        <div class="kpi-card-glow"></div>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total Revenue</span>
+                            <div class="kpi-icon cyan"><i class="fa-solid fa-dollar-sign"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-total-sales">$0</div>
+                        <div class="kpi-meta">
+                            <span class="kpi-trend positive" id="kpi-growth-badge">
+                                <i class="fa-solid fa-arrow-trend-up"></i> 0%
+                            </span>
+                            <span class="kpi-context">vs. previous period</span>
+                        </div>
+                        <p class="kpi-description">Across all regions & categories</p>
+                    </div>
+
+                    <div class="kpi-card" id="card-profit">
+                        <div class="kpi-card-glow glow-purple"></div>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Net Profit</span>
+                            <div class="kpi-icon purple"><i class="fa-solid fa-chart-line"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-total-profit">$0</div>
+                        <div class="kpi-meta">
+                            <span class="kpi-trend neutral">
+                                <i class="fa-solid fa-minus"></i> Stable
+                            </span>
+                            <span class="kpi-context">net earnings</span>
+                        </div>
+                        <p class="kpi-description">Total profitability metric</p>
+                    </div>
+
+                    <div class="kpi-card" id="card-orders">
+                        <div class="kpi-card-glow glow-green"></div>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total Orders</span>
+                            <div class="kpi-icon green"><i class="fa-solid fa-bag-shopping"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-total-orders">0</div>
+                        <div class="kpi-meta">
+                            <span class="kpi-trend positive">
+                                <i class="fa-solid fa-arrow-trend-up"></i> All-time
+                            </span>
+                            <span class="kpi-context">transactions</span>
+                        </div>
+                        <p class="kpi-description">Transactions processed</p>
+                    </div>
+
+                    <div class="kpi-card" id="card-margin">
+                        <div class="kpi-card-glow glow-amber"></div>
+                        <div class="kpi-header">
+                            <span class="kpi-title">Profit Margin</span>
+                            <div class="kpi-icon amber"><i class="fa-solid fa-percent"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpi-margin">0%</div>
+                        <div class="kpi-meta">
+                            <span class="kpi-trend neutral">
+                                <i class="fa-solid fa-scale-balanced"></i> Ratio
+                            </span>
+                            <span class="kpi-context">profit / revenue</span>
+                        </div>
+                        <p class="kpi-description">Overall business health</p>
+                    </div>
+
+                </section>
+
+                <!-- ── FILTER BAR ── -->
+                <section class="filter-bar" id="filter-bar">
+                    <div class="filter-bar-inner">
+                        <div class="filter-group">
+                            <label class="filter-label"><i class="fa-solid fa-map-marker-alt"></i> Region</label>
+                            <select class="filter-select" id="filter-region">
+                                <option value="All">All Regions</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label"><i class="fa-solid fa-tags"></i> Category</label>
+                            <select class="filter-select" id="filter-category">
+                                <option value="All">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label"><i class="fa-solid fa-calendar-days"></i> From</label>
+                            <input type="date" class="filter-date" id="filter-date-from">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label"><i class="fa-solid fa-calendar-check"></i> To</label>
+                            <input type="date" class="filter-date" id="filter-date-to">
+                        </div>
+                        <button class="btn-filter-apply" id="filter-apply">
+                            <i class="fa-solid fa-bolt"></i> Apply Filters
+                        </button>
+                        <button class="btn-filter-reset" id="filter-reset">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                    <div class="filter-active-tags" id="filter-tags"></div>
+                </section>
+
+                <!-- ── Charts Row 1: Full Width Sales Trend ── -->
+                <section class="charts-section">
+
+                    <div class="chart-card main-chart animate-in">
+                        <div class="chart-card-header">
+                            <div>
+                                <h3>Sales Overview</h3>
+                                <p class="chart-subtitle">Monthly revenue trend across all regions</p>
+                            </div>
+                            <div class="chart-legend-items">
+                                <span class="legend-dot cyan"></span>
+                                <span class="legend-label">Revenue ($)</span>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height: 340px;">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- ── Charts Row 2: Category + Region ── -->
+                    <div class="chart-row">
+                        <div class="chart-card animate-in" style="animation-delay: 0.1s">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>Category Performance</h3>
+                                    <p class="chart-subtitle">Revenue by product category</p>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="height: 260px;">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card animate-in" style="animation-delay: 0.2s">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3>Regional Distribution</h3>
+                                    <p class="chart-subtitle">Sales breakdown by geography</p>
+                                </div>
+                            </div>
+                            <div class="chart-container" style="height: 260px;">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Charts Row 3: AI Insights + Prediction ── -->
+                    <div class="chart-row">
+
+                        <!-- AI Insights Panel -->
+                        <div class="chart-card ai-insights animate-in" id="insights-section" style="animation-delay: 0.3s">
+                            <div class="chart-card-header">
+                                <div class="ai-header-text">
+                                    <div class="ai-badge"><i class="fa-solid fa-microchip"></i> AI Engine</div>
+                                    <h3>Smart Insights</h3>
+                                    <p class="chart-subtitle">Automatically generated from your data</p>
+                                </div>
+                            </div>
+                            <div class="insights-list" id="insights-container">
+                                <div class="insight-item loading">
+                                    <span class="loading-dots">Analyzing data<span>.</span><span>.</span><span>.</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prediction Panel -->
+                        <div class="chart-card prediction-panel animate-in" id="prediction-section" style="animation-delay: 0.4s">
+                            <div class="chart-card-header">
+                                <div>
+                                    <h3><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary-light);"></i> Sales Forecast</h3>
+                                    <p class="chart-subtitle">Linear Regression · scikit-learn · trained on monthly data</p>
+                                </div>
+                                <select id="forecast-days" class="select-box">
+                                    <option value="7">Next 1 Month</option>
+                                    <option value="30" selected>Next 3 Months</option>
+                                    <option value="90">Next 6 Months</option>
+                                    <option value="180">Next 12 Months</option>
+                                </select>
+                            </div>
+                            <div class="chart-container" style="height: 220px;">
+                                <canvas id="predictionChart"></canvas>
+                            </div>
+                            <!-- ML Model Info Strip -->
+                            <div class="ml-info-strip" id="ml-info-strip">
+                                <div class="ml-info-item">
+                                    <span class="ml-info-label">Model</span>
+                                    <span class="ml-info-val" id="ml-model-type">Linear Regression</span>
+                                </div>
+                                <div class="ml-info-item">
+                                    <span class="ml-info-label">R² Score</span>
+                                    <span class="ml-info-val" id="ml-r2">—</span>
+                                </div>
+                                <div class="ml-info-item">
+                                    <span class="ml-info-label">Avg Error</span>
+                                    <span class="ml-info-val" id="ml-mae">—</span>
+                                </div>
+                                <div class="ml-info-item">
+                                    <span class="ml-info-label">Trained On</span>
+                                    <span class="ml-info-val" id="ml-trained-on">—</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- ── Data Table Section ── -->
+                <section id="table-section" class="data-table-section animate-in" style="animation-delay: 0.5s">
+                    <div class="table-header">
+                        <div>
+                            <h2>Data Table</h2>
+                            <p class="chart-subtitle" id="table-subtitle">Loading records from dataset...</p>
+                        </div>
+                        <div class="table-controls">
+                            <span class="record-count" id="record-count">— records</span>
+                            <select class="filter-select" id="table-limit" style="font-size:12px; padding:5px 8px;">
+                                <option value="50">Show 50</option>
+                                <option value="100" selected>Show 100</option>
+                                <option value="200">Show 200</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Sub-Category</th>
+                                    <th>Region</th>
+                                    <th>Sales</th>
+                                    <th>Profit</th>
+                                    <th>Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body">
+                                <tr><td colspan="7" class="table-loading">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ── About Project ── -->
+                <section class="about-section animate-in" id="about-section" style="animation-delay: 0.6s">
+                    <div class="about-header">
+                        <div class="about-badge"><i class="fa-solid fa-rocket"></i> About This Project</div>
+                        <h2>DataViz AI — Sales Analytics Dashboard</h2>
+                        <p class="chart-subtitle">An AI-powered business intelligence tool built for real-time data exploration</p>
+                    </div>
+
+                    <div class="about-grid">
+
+                        <div class="about-card">
+                            <div class="about-card-icon cyan"><i class="fa-solid fa-crosshairs"></i></div>
+                            <h4>Problem Solved</h4>
+                            <p>Transforms raw retail CSV data into actionable business insights — replacing manual Excel analysis with automated AI-driven analytics, interactive charts, and ML-based sales forecasting.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-card-icon purple"><i class="fa-solid fa-layer-group"></i></div>
+                            <h4>Tech Stack</h4>
+                            <ul class="about-tech-list">
+                                <li><strong>Backend:</strong> Python, Flask, pandas, NumPy</li>
+                                <li><strong>ML:</strong> scikit-learn (Linear Regression)</li>
+                                <li><strong>Frontend:</strong> HTML5, CSS3, JavaScript, Chart.js</li>
+                                <li><strong>API:</strong> RESTful JSON (9 endpoints)</li>
+                            </ul>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-card-icon green"><i class="fa-solid fa-list-check"></i></div>
+                            <h4>Key Features</h4>
+                            <ul class="about-tech-list">
+                                <li>Dynamic CSV upload with validation</li>
+                                <li>4 KPI cards with animated counters</li>
+                                <li>3 interactive charts (Line, Bar, Doughnut)</li>
+                                <li>AI insights computed from real data</li>
+                                <li>ML sales forecast with R² / MAE metrics</li>
+                                <li>Region, Category, Date filters</li>
+                            </ul>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-card-icon amber"><i class="fa-solid fa-diagram-project"></i></div>
+                            <h4>Architecture</h4>
+                            <p>Frontend sends REST requests → Flask parses query filters → pandas computes aggregations on filtered DataFrame → JSON response → Chart.js renders. ML model trains on full monthly data using ordinal-encoded dates.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="about-footer">
+                        <span class="about-tag"><i class="fa-brands fa-python"></i> Python</span>
+                        <span class="about-tag"><i class="fa-solid fa-flask-vial"></i> Flask</span>
+                        <span class="about-tag"><i class="fa-solid fa-table"></i> pandas</span>
+                        <span class="about-tag"><i class="fa-solid fa-brain"></i> scikit-learn</span>
+                        <span class="about-tag"><i class="fa-brands fa-js"></i> JavaScript</span>
+                        <span class="about-tag"><i class="fa-solid fa-chart-pie"></i> Chart.js</span>
+                    </div>
+                </section>
+
+            </div><!-- /content-body -->
+        </main>
+    </div>
+
+    <!-- ===================== SETTINGS MODAL ===================== -->
+    <div class="modal-overlay" id="settings-overlay">
+        <div class="modal-box" id="settings-modal">
+            <div class="modal-header">
+                <div>
+                    <h2><i class="fa-solid fa-gear"></i> Settings</h2>
+                    <p class="modal-subtitle">Customize your dashboard preferences</p>
+                </div>
+                <button class="modal-close" id="settings-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- ── Appearance ── -->
+                <div class="settings-section">
+                    <h3 class="settings-title"><i class="fa-solid fa-palette"></i> Appearance</h3>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Accent Color</span>
+                            <p>Primary neon highlight color</p>
+                        </div>
+                        <div class="color-swatches">
+                            <div class="swatch active" data-color="cyan" style="background:#00F0FF;" title="Cyan"></div>
+                            <div class="swatch" data-color="purple" style="background:#7B2FFF;" title="Purple"></div>
+                            <div class="swatch" data-color="green" style="background:#00FF9D;" title="Green"></div>
+                            <div class="swatch" data-color="amber" style="background:#FFB800;" title="Amber"></div>
+                            <div class="swatch" data-color="pink" style="background:#FF2D78;" title="Pink"></div>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Sidebar Width</span>
+                            <p>Adjust navigation panel width</p>
+                        </div>
+                        <select class="settings-select" id="sidebar-width-select">
+                            <option value="240">Compact (240px)</option>
+                            <option value="270" selected>Default (270px)</option>
+                            <option value="300">Wide (300px)</option>
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Animated Background</span>
+                            <p>Show floating orb animations</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-orbs" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ── Charts ── -->
+                <div class="settings-section">
+                    <h3 class="settings-title"><i class="fa-solid fa-chart-bar"></i> Charts</h3>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Chart Animations</span>
+                            <p>Enable smooth chart rendering</p>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-animations" checked>
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Default Forecast Range</span>
+                            <p>Days shown in the prediction chart</p>
+                        </div>
+                        <select class="settings-select" id="default-forecast-select">
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="180">6 Months</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ── Data ── -->
+                <div class="settings-section">
+                    <h3 class="settings-title"><i class="fa-solid fa-database"></i> Data</h3>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Table Row Limit</span>
+                            <p>Max rows shown in Data Table</p>
+                        </div>
+                        <select class="settings-select" id="table-rows-select">
+                            <option value="25">25 rows</option>
+                            <option value="50" selected>50 rows</option>
+                            <option value="100">100 rows</option>
+                        </select>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>API Backend URL</span>
+                            <p>Flask server endpoint</p>
+                        </div>
+                        <input type="text" class="settings-input" id="api-url-input" value="http://127.0.0.1:5000/api">
+                    </div>
+                </div>
+
+                <!-- ── Account ── -->
+                <div class="settings-section">
+                    <h3 class="settings-title"><i class="fa-solid fa-user-shield"></i> Account</h3>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Display Name</span>
+                            <p>Name shown in header</p>
+                        </div>
+                        <input type="text" class="settings-input" id="display-name-input" value="Admin User">
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">
+                            <span>Email Address</span>
+                            <p>Associated account email</p>
+                        </div>
+                        <input type="text" class="settings-input" id="email-input" value="admin@dataviz.ai">
+                    </div>
+                </div>
+
+            </div><!-- /modal-body -->
+
+            <div class="modal-footer">
+                <button class="btn-secondary" id="settings-reset">Reset Defaults</button>
+                <button class="btn-primary" id="settings-save">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
